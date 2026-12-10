@@ -1,6 +1,7 @@
 package main
 
 import (
+	"bytes"
 	"reflect"
 	"strings"
 	"testing"
@@ -73,5 +74,16 @@ func TestParseArgs(t *testing.T) {
 				t.Fatalf("timeout = %v, want %v", opts.timeout, tt.wantTimeout)
 			}
 		})
+	}
+}
+
+func TestRunUsageExitCode(t *testing.T) {
+	var stdout, stderr bytes.Buffer
+	code := run(nil, &stdout, &stderr)
+	if code != 2 {
+		t.Fatalf("run() code = %d, want 2", code)
+	}
+	if !strings.Contains(stderr.String(), "usage: flockrun") {
+		t.Fatalf("stderr = %q, want usage text", stderr.String())
 	}
 }
